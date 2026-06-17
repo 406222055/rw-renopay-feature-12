@@ -540,3 +540,373 @@ label {
     padding: 14px;
   }
 }
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(23, 33, 27, 0.55);
+  display: grid;
+  place-items: center;
+  z-index: 100;
+  padding: 20px;
+}
+
+.modal-overlay.hidden {
+  display: none;
+}
+
+.modal {
+  background: var(--panel);
+  border-radius: 12px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.18);
+  width: min(440px, 100%);
+  overflow: hidden;
+}
+
+.modal-head {
+  padding: 22px 24px 18px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(135deg, var(--soft) 0%, #fff 100%);
+}
+
+.modal-head h2 {
+  margin: 0 0 6px;
+  font-size: 22px;
+}
+
+.login-form {
+  padding: 22px 24px 24px;
+  display: grid;
+  gap: 14px;
+}
+
+.login-tips {
+  background: #f7faf8;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.8;
+}
+
+.login-tips p {
+  margin: 0;
+}
+
+.login-tips strong {
+  color: var(--ink);
+}
+
+.view-switch {
+  display: inline-flex;
+  background: var(--soft);
+  border-radius: 8px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.tab-btn {
+  min-height: 34px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.tab-btn.active {
+  background: #fff;
+  color: var(--brand-dark);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.tab-btn:hover:not(.active) {
+  color: var(--ink);
+}
+
+.user-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px 4px 14px;
+  background: var(--soft);
+  border-radius: 999px;
+}
+
+.user-name {
+  font-weight: 700;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.small-btn {
+  min-height: 30px;
+  padding: 4px 12px;
+  font-size: 12.5px;
+}
+
+.dashboard-filters {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(150px, 1fr)) auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.filter-group {
+  display: grid;
+  gap: 6px;
+}
+
+.filter-group label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  margin: 0;
+  display: block;
+}
+
+.filter-group select,
+.filter-group input {
+  width: 100%;
+}
+
+.filter-actions {
+  display: flex;
+}
+
+.filter-actions button {
+  width: 100%;
+}
+
+.finance-view {
+  margin-bottom: 18px;
+}
+
+.finance-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(200px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.finance-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px 18px;
+  position: relative;
+  overflow: hidden;
+}
+
+.finance-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+}
+
+.finance-total::before {
+  background: var(--brand);
+}
+
+.finance-paid::before {
+  background: var(--ok);
+}
+
+.finance-pending::before {
+  background: var(--accent);
+}
+
+.finance-overdue::before {
+  background: var(--warn);
+}
+
+.finance-card span {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.finance-card strong {
+  display: block;
+  margin-top: 8px;
+  font-size: 26px;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.finance-card em {
+  display: block;
+  margin-top: 8px;
+  font-style: normal;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.finance-pending strong {
+  color: var(--accent);
+}
+
+.finance-overdue strong {
+  color: var(--warn);
+}
+
+.finance-table-wrap {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+
+.finance-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 14px;
+  font-size: 13.5px;
+}
+
+.finance-table th,
+.finance-table td {
+  padding: 12px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+
+.finance-table th {
+  background: var(--soft);
+  color: var(--brand-dark);
+  font-weight: 700;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.finance-table tr:hover td {
+  background: #f7faf8;
+}
+
+.finance-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.finance-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.finance-table .num.warn {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.finance-table .num.danger {
+  color: var(--warn);
+  font-weight: 700;
+}
+
+.finance-table tfoot td {
+  background: var(--soft);
+  font-weight: 700;
+  border-top: 2px solid var(--brand);
+  border-bottom: 0;
+  color: var(--brand-dark);
+}
+
+.project-view-section .workspace {
+  margin-top: 0;
+}
+
+.warn {
+  color: var(--accent);
+}
+
+@media (max-width: 1180px) {
+  .dashboard-filters {
+    grid-template-columns: repeat(3, minmax(140px, 1fr));
+  }
+  .finance-summary {
+    grid-template-columns: repeat(2, minmax(160px, 1fr));
+  }
+  .stats-grid {
+    grid-template-columns: repeat(3, minmax(130px, 1fr));
+  }
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+  .project-pane {
+    position: static;
+    max-height: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .topbar,
+  .pane-head,
+  .panel-head,
+  .detail-head {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .top-actions {
+    justify-content: flex-start;
+  }
+  .view-switch {
+    width: 100%;
+  }
+  .tab-btn {
+    flex: 1;
+    text-align: center;
+  }
+  .stats-grid,
+  .detail-metrics,
+  .form-grid,
+  .inline-form,
+  .stage-grid,
+  .record-columns {
+    grid-template-columns: 1fr;
+  }
+  .filters {
+    grid-template-columns: 1fr;
+  }
+  .detail-pane,
+  .project-pane,
+  .activity-band {
+    padding: 14px;
+  }
+  .dashboard-filters {
+    grid-template-columns: 1fr;
+  }
+  .finance-summary {
+    grid-template-columns: 1fr;
+  }
+  .finance-card strong {
+    font-size: 22px;
+  }
+  .finance-table {
+    font-size: 12px;
+  }
+  .finance-table th,
+  .finance-table td {
+    padding: 8px 10px;
+  }
+  .finance-table-wrap {
+    overflow-x: auto;
+  }
+  .finance-table {
+    min-width: 780px;
+  }
+}

@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const { URL } = require('url');
 
-const PORT = Number(process.env.PORT || 4232);
+const PORT = Number(process.env.PORT || 8765);
 const DATA_DIR = path.join(__dirname, 'data');
 const STORE_FILE = path.join(DATA_DIR, 'store.json');
 const FRONTEND_DIR = path.join(__dirname, '..', 'frontend');
@@ -27,6 +27,19 @@ const PROJECT_STATUS = {
   paid: '已结清',
   suspended: '已暂停'
 };
+
+const ROLES = {
+  admin: { name: '系统管理员', defaultView: 'project' },
+  manager: { name: '项目经理', defaultView: 'project' },
+  finance: { name: '财务', defaultView: 'finance' }
+};
+
+const USERS = [
+  { username: 'admin', password: '123456', role: 'admin', name: '系统管理员' },
+  { username: 'zhougong', password: '123456', role: 'manager', name: '周工', manager: '周工' },
+  { username: 'hegong', password: '123456', role: 'manager', name: '何工', manager: '何工' },
+  { username: 'caiwu', password: '123456', role: 'finance', name: '李会计' }
+];
 
 const seed = {
   projects: [
@@ -63,6 +76,57 @@ const seed = {
       status: 'inspection',
       risk: '木作柜体等待复尺，可能影响尾款验收',
       createdAt: '2026-05-19T10:30:00.000Z'
+    },
+    {
+      id: 'p-1003',
+      code: 'ZX-2026-003',
+      name: '金域蓝湾 5-603 精装改造',
+      owner: '吴先生',
+      phone: '13600030003',
+      address: '金域蓝湾 5 栋 603',
+      manager: '周工',
+      designer: '许设计',
+      contractAmount: 238000,
+      paidAmount: 0,
+      startDate: '2026-06-10',
+      expectedEndDate: '2026-09-30',
+      status: 'planned',
+      risk: '',
+      createdAt: '2026-06-10T09:00:00.000Z'
+    },
+    {
+      id: 'p-1004',
+      code: 'ZX-2026-004',
+      name: '保利天汇 8-2301 新房装修',
+      owner: '郑女士',
+      phone: '13700040004',
+      address: '保利天汇 8 栋 2301',
+      manager: '何工',
+      designer: '梁设计',
+      contractAmount: 312000,
+      paidAmount: 218400,
+      startDate: '2026-04-15',
+      expectedEndDate: '2026-06-30',
+      status: 'running',
+      risk: '石材供应延迟，可能影响完工时间',
+      createdAt: '2026-04-15T09:00:00.000Z'
+    },
+    {
+      id: 'p-1005',
+      code: 'ZX-2026-005',
+      name: '万科城 11-1502 软装配套',
+      owner: '黄先生',
+      phone: '13500050005',
+      address: '万科城 11 栋 1502',
+      manager: '周工',
+      designer: '许设计',
+      contractAmount: 98000,
+      paidAmount: 98000,
+      startDate: '2026-03-01',
+      expectedEndDate: '2026-05-31',
+      status: 'paid',
+      risk: '',
+      createdAt: '2026-03-01T09:00:00.000Z'
     }
   ],
   stages: [
@@ -140,6 +204,201 @@ const seed = {
       note: '玄关柜门缝需调整后复验',
       evidence: ['柜体安装照片', '复尺单'],
       updatedAt: '2026-06-15T18:20:00.000Z'
+    },
+    {
+      id: 's-1003-1',
+      projectId: 'p-1003',
+      title: '设计交底与现场复测',
+      sequence: 1,
+      owner: '设计部',
+      planStart: '2026-06-10',
+      planEnd: '2026-06-14',
+      amount: 23800,
+      status: 'accepted',
+      progress: 100,
+      note: '设计方案确认完成，现场复测完毕',
+      evidence: ['设计图纸'],
+      updatedAt: '2026-06-14T17:00:00.000Z'
+    },
+    {
+      id: 's-1003-2',
+      projectId: 'p-1003',
+      title: '拆改与基础工程',
+      sequence: 2,
+      owner: '拆改班组',
+      planStart: '2026-06-15',
+      planEnd: '2026-06-28',
+      amount: 47600,
+      status: 'doing',
+      progress: 40,
+      note: '墙体拆除进行中',
+      evidence: [],
+      updatedAt: '2026-06-16T10:00:00.000Z'
+    },
+    {
+      id: 's-1003-3',
+      projectId: 'p-1003',
+      title: '水电隐蔽工程',
+      sequence: 3,
+      owner: '水电班组',
+      planStart: '2026-06-29',
+      planEnd: '2026-07-18',
+      amount: 71400,
+      status: 'planned',
+      progress: 0,
+      note: '',
+      evidence: [],
+      updatedAt: '2026-06-10T09:00:00.000Z'
+    },
+    {
+      id: 's-1003-4',
+      projectId: 'p-1003',
+      title: '泥木基础与饰面',
+      sequence: 4,
+      owner: '泥木班组',
+      planStart: '2026-07-19',
+      planEnd: '2026-08-30',
+      amount: 59500,
+      status: 'planned',
+      progress: 0,
+      note: '',
+      evidence: [],
+      updatedAt: '2026-06-10T09:00:00.000Z'
+    },
+    {
+      id: 's-1003-5',
+      projectId: 'p-1003',
+      title: '收尾与竣工验收',
+      sequence: 5,
+      owner: '油工班组',
+      planStart: '2026-08-31',
+      planEnd: '2026-09-30',
+      amount: 35700,
+      status: 'planned',
+      progress: 0,
+      note: '',
+      evidence: [],
+      updatedAt: '2026-06-10T09:00:00.000Z'
+    },
+    {
+      id: 's-1004-1',
+      projectId: 'p-1004',
+      title: '设计交底与拆改',
+      sequence: 1,
+      owner: '拆改班组',
+      planStart: '2026-04-15',
+      planEnd: '2026-04-30',
+      amount: 62400,
+      status: 'paid',
+      progress: 100,
+      note: '拆改完成，验收通过',
+      evidence: ['拆改验收记录'],
+      updatedAt: '2026-05-02T16:00:00.000Z'
+    },
+    {
+      id: 's-1004-2',
+      projectId: 'p-1004',
+      title: '水电隐蔽工程',
+      sequence: 2,
+      owner: '水电班组',
+      planStart: '2026-05-01',
+      planEnd: '2026-05-20',
+      amount: 93600,
+      status: 'paid',
+      progress: 100,
+      note: '水电验收通过',
+      evidence: ['水电走向图'],
+      updatedAt: '2026-05-22T10:00:00.000Z'
+    },
+    {
+      id: 's-1004-3',
+      projectId: 'p-1004',
+      title: '泥木基础施工',
+      sequence: 3,
+      owner: '泥木班组',
+      planStart: '2026-05-21',
+      planEnd: '2026-06-15',
+      amount: 93600,
+      status: 'doing',
+      progress: 85,
+      note: '石材供应延迟，瓷砖铺贴待材料',
+      evidence: [],
+      updatedAt: '2026-06-14T10:00:00.000Z'
+    },
+    {
+      id: 's-1004-4',
+      projectId: 'p-1004',
+      title: '油漆与饰面工程',
+      sequence: 4,
+      owner: '油工班组',
+      planStart: '2026-06-16',
+      planEnd: '2026-06-25',
+      amount: 31200,
+      status: 'planned',
+      progress: 0,
+      note: '',
+      evidence: [],
+      updatedAt: '2026-04-15T09:00:00.000Z'
+    },
+    {
+      id: 's-1004-5',
+      projectId: 'p-1004',
+      title: '安装与竣工验收',
+      sequence: 5,
+      owner: '安装班组',
+      planStart: '2026-06-26',
+      planEnd: '2026-06-30',
+      amount: 31200,
+      status: 'planned',
+      progress: 0,
+      note: '',
+      evidence: [],
+      updatedAt: '2026-04-15T09:00:00.000Z'
+    },
+    {
+      id: 's-1005-1',
+      projectId: 'p-1005',
+      title: '软装方案设计',
+      sequence: 1,
+      owner: '设计部',
+      planStart: '2026-03-01',
+      planEnd: '2026-03-10',
+      amount: 29400,
+      status: 'paid',
+      progress: 100,
+      note: '方案确认',
+      evidence: ['方案确认单'],
+      updatedAt: '2026-03-12T10:00:00.000Z'
+    },
+    {
+      id: 's-1005-2',
+      projectId: 'p-1005',
+      title: '家具定制与采购',
+      sequence: 2,
+      owner: '采购部',
+      planStart: '2026-03-11',
+      planEnd: '2026-05-10',
+      amount: 49000,
+      status: 'paid',
+      progress: 100,
+      note: '家具到厂验收',
+      evidence: ['采购单'],
+      updatedAt: '2026-05-12T14:00:00.000Z'
+    },
+    {
+      id: 's-1005-3',
+      projectId: 'p-1005',
+      title: '现场安装与收尾',
+      sequence: 3,
+      owner: '安装班组',
+      planStart: '2026-05-11',
+      planEnd: '2026-05-31',
+      amount: 19600,
+      status: 'paid',
+      progress: 100,
+      note: '安装完成，客户确认',
+      evidence: ['安装验收单'],
+      updatedAt: '2026-05-31T16:00:00.000Z'
     }
   ],
   inspections: [
@@ -164,6 +423,72 @@ const seed = {
       issues: '玄关柜门缝不均，厨房吊柜一处收口不齐',
       fixDeadline: '2026-06-18',
       createdAt: '2026-06-15T18:20:00.000Z'
+    },
+    {
+      id: 'i-1003',
+      projectId: 'p-1003',
+      stageId: 's-1003-1',
+      result: 'passed',
+      inspector: '王监理',
+      inspectedAt: '2026-06-14',
+      issues: '设计方案确认完成',
+      fixDeadline: '',
+      createdAt: '2026-06-14T17:00:00.000Z'
+    },
+    {
+      id: 'i-1004',
+      projectId: 'p-1004',
+      stageId: 's-1004-1',
+      result: 'passed',
+      inspector: '王监理',
+      inspectedAt: '2026-04-30',
+      issues: '拆改完成，验收合格',
+      fixDeadline: '',
+      createdAt: '2026-04-30T17:00:00.000Z'
+    },
+    {
+      id: 'i-1005',
+      projectId: 'p-1004',
+      stageId: 's-1004-2',
+      result: 'passed',
+      inspector: '王监理',
+      inspectedAt: '2026-05-20',
+      issues: '水电验收通过，压力测试正常',
+      fixDeadline: '',
+      createdAt: '2026-05-20T16:30:00.000Z'
+    },
+    {
+      id: 'i-1006',
+      projectId: 'p-1005',
+      stageId: 's-1005-1',
+      result: 'passed',
+      inspector: '郑女士',
+      inspectedAt: '2026-03-10',
+      issues: '方案确认无误',
+      fixDeadline: '',
+      createdAt: '2026-03-10T15:00:00.000Z'
+    },
+    {
+      id: 'i-1007',
+      projectId: 'p-1005',
+      stageId: 's-1005-2',
+      result: 'passed',
+      inspector: '黄先生',
+      inspectedAt: '2026-05-10',
+      issues: '家具质量符合要求',
+      fixDeadline: '',
+      createdAt: '2026-05-10T14:00:00.000Z'
+    },
+    {
+      id: 'i-1008',
+      projectId: 'p-1005',
+      stageId: 's-1005-3',
+      result: 'passed',
+      inspector: '黄先生',
+      inspectedAt: '2026-05-31',
+      issues: '安装效果满意，项目完成',
+      fixDeadline: '',
+      createdAt: '2026-05-31T16:00:00.000Z'
     }
   ],
   payments: [
@@ -190,6 +515,66 @@ const seed = {
       method: '微信支付',
       note: '墙面阶段验收后支付',
       createdAt: '2026-06-06T13:10:00.000Z'
+    },
+    {
+      id: 'pay-1003',
+      projectId: 'p-1004',
+      stageId: 's-1004-1',
+      type: '首期款',
+      amount: 93600,
+      payer: '郑女士',
+      paidAt: '2026-04-15',
+      method: '银行转账',
+      note: '合同签订支付 30%',
+      createdAt: '2026-04-15T10:00:00.000Z'
+    },
+    {
+      id: 'pay-1004',
+      projectId: 'p-1004',
+      stageId: 's-1004-2',
+      type: '阶段款',
+      amount: 124800,
+      payer: '郑女士',
+      paidAt: '2026-05-22',
+      method: '银行转账',
+      note: '水电验收后支付 40%',
+      createdAt: '2026-05-22T11:00:00.000Z'
+    },
+    {
+      id: 'pay-1005',
+      projectId: 'p-1005',
+      stageId: 's-1005-1',
+      type: '首期款',
+      amount: 29400,
+      payer: '黄先生',
+      paidAt: '2026-03-01',
+      method: '银行转账',
+      note: '方案设计费全额',
+      createdAt: '2026-03-01T10:00:00.000Z'
+    },
+    {
+      id: 'pay-1006',
+      projectId: 'p-1005',
+      stageId: 's-1005-2',
+      type: '采购款',
+      amount: 49000,
+      payer: '黄先生',
+      paidAt: '2026-03-15',
+      method: '银行转账',
+      note: '家具采购全款',
+      createdAt: '2026-03-15T14:00:00.000Z'
+    },
+    {
+      id: 'pay-1007',
+      projectId: 'p-1005',
+      stageId: 's-1005-3',
+      type: '尾款',
+      amount: 19600,
+      payer: '黄先生',
+      paidAt: '2026-05-31',
+      method: '银行转账',
+      note: '安装完成，项目结清',
+      createdAt: '2026-05-31T16:30:00.000Z'
     }
   ],
   activities: [
@@ -204,6 +589,18 @@ const seed = {
       projectId: 'p-1001',
       text: '水电隐蔽工程进度更新到 65%',
       createdAt: '2026-06-15T15:00:00.000Z'
+    },
+    {
+      id: 'a-1003',
+      projectId: 'p-1004',
+      text: '泥木基础施工进度更新到 85%',
+      createdAt: '2026-06-14T10:00:00.000Z'
+    },
+    {
+      id: 'a-1005',
+      projectId: 'p-1005',
+      text: '项目已结清，合同完成',
+      createdAt: '2026-05-31T16:00:00.000Z'
     }
   ]
 };
@@ -317,13 +714,42 @@ function projectDto(store, project) {
   };
 }
 
-function dashboard(store) {
-  const projects = store.projects.map(project => projectDto(store, project));
+function filterProjects(store, options = {}) {
+  let projects = store.projects.map(project => projectDto(store, project));
+  const { status, manager, dateFrom, dateTo, keyword } = options;
+
+  if (status && status !== 'all') {
+    projects = projects.filter(project => project.status === status);
+  }
+  if (manager && manager !== 'all') {
+    projects = projects.filter(project => project.manager === manager);
+  }
+  if (dateFrom) {
+    projects = projects.filter(project => project.startDate && project.startDate >= dateFrom);
+  }
+  if (dateTo) {
+    projects = projects.filter(project => project.expectedEndDate && project.expectedEndDate <= dateTo);
+  }
+  if (keyword) {
+    const kw = keyword.toLowerCase();
+    projects = projects.filter(project =>
+      [project.name, project.owner, project.address, project.manager, project.code]
+        .some(value => String(value || '').toLowerCase().includes(kw))
+    );
+  }
+  return projects;
+}
+
+function dashboard(store, options = {}) {
+  const projects = filterProjects(store, options);
+  const projectIds = projects.map(p => p.id);
+  const relatedStages = store.stages.filter(s => projectIds.includes(s.projectId));
+  const relatedInspections = store.inspections.filter(i => projectIds.includes(i.projectId));
   const totalContract = projects.reduce((sum, item) => sum + money(item.contractAmount), 0);
   const totalPaid = projects.reduce((sum, item) => sum + money(item.paidAmount), 0);
-  const stageTotal = store.stages.length;
-  const overdueStages = store.stages.filter(stage => {
-    const overdue = stage.planEnd && new Date(stage.planEnd) < new Date('2026-06-16T00:00:00.000Z');
+  const today = new Date('2026-06-17T00:00:00.000Z');
+  const overdueStages = relatedStages.filter(stage => {
+    const overdue = stage.planEnd && new Date(stage.planEnd) < today;
     return overdue && !['accepted', 'paid'].includes(stage.status);
   });
   return {
@@ -335,12 +761,81 @@ function dashboard(store) {
     averageProgress: projects.length
       ? Math.round(projects.reduce((sum, item) => sum + item.progress, 0) / projects.length)
       : 0,
-    pendingInspection: store.stages.filter(stage => stage.status === 'inspection').length,
-    reworkCount: store.inspections.filter(item => item.result === 'rework').length,
-    paidStageRate: stageTotal
-      ? Math.round((store.stages.filter(stage => stage.status === 'paid').length / stageTotal) * 100)
+    pendingInspection: relatedStages.filter(stage => stage.status === 'inspection').length,
+    reworkCount: relatedInspections.filter(item => item.result === 'rework').length,
+    paidStageRate: relatedStages.length
+      ? Math.round((relatedStages.filter(stage => stage.status === 'paid').length / relatedStages.length) * 100)
       : 0,
     overdueStages: overdueStages.length
+  };
+}
+
+function financeDashboard(store, options = {}) {
+  const projects = filterProjects(store, options);
+  const projectIds = projects.map(p => p.id);
+  const relatedPayments = store.payments.filter(p => projectIds.includes(p.projectId));
+  const relatedStages = store.stages.filter(s => projectIds.includes(s.projectId));
+
+  const totalContract = projects.reduce((sum, item) => sum + money(item.contractAmount), 0);
+  const totalPaid = projects.reduce((sum, item) => sum + money(item.paidAmount), 0);
+  const totalAccepted = relatedStages
+    .filter(s => ['accepted', 'paid'].includes(s.status))
+    .reduce((sum, s) => sum + money(s.amount), 0);
+
+  const today = new Date('2026-06-17T00:00:00.000Z');
+  const overdueStages = relatedStages.filter(stage => {
+    const overdue = stage.planEnd && new Date(stage.planEnd) < today;
+    return overdue && !['accepted', 'paid'].includes(stage.status);
+  });
+  const overdueAmount = overdueStages.reduce((sum, s) => sum + money(s.amount), 0);
+
+  const toReceive = Math.max(0, totalAccepted - totalPaid);
+  const overdue = overdueAmount;
+
+  const byProject = projects.map(p => {
+    const pStages = relatedStages.filter(s => s.projectId === p.id);
+    const pAccepted = pStages
+      .filter(s => ['accepted', 'paid'].includes(s.status))
+      .reduce((sum, s) => sum + money(s.amount), 0);
+    const pOverdue = pStages.filter(s => {
+      const od = s.planEnd && new Date(s.planEnd) < today;
+      return od && !['accepted', 'paid'].includes(s.status);
+    }).reduce((sum, s) => sum + money(s.amount), 0);
+    return {
+      id: p.id,
+      code: p.code,
+      name: p.name,
+      manager: p.manager,
+      contractAmount: money(p.contractAmount),
+      acceptedAmount: pAccepted,
+      paidAmount: money(p.paidAmount),
+      toReceive: Math.max(0, pAccepted - money(p.paidAmount)),
+      overdue: pOverdue,
+      status: p.status,
+      statusText: p.statusText
+    };
+  });
+
+  const paymentTrend = {};
+  relatedPayments.forEach(pay => {
+    const month = pay.paidAt ? pay.paidAt.slice(0, 7) : '';
+    if (month) {
+      paymentTrend[month] = (paymentTrend[month] || 0) + money(pay.amount);
+    }
+  });
+
+  return {
+    summary: {
+      totalContract,
+      totalPaid,
+      totalAccepted,
+      toReceive,
+      overdue,
+      paidRate: totalContract > 0 ? Math.round((totalPaid / totalContract) * 100) : 0,
+      acceptedRate: totalContract > 0 ? Math.round((totalAccepted / totalContract) * 100) : 0
+    },
+    byProject,
+    paymentTrend
   };
 }
 
@@ -391,24 +886,65 @@ async function handleApi(req, res, url) {
   const parts = url.pathname.split('/').filter(Boolean);
   const method = req.method;
 
+  if (method === 'POST' && url.pathname === '/api/auth/login') {
+    const payload = await readBody(req);
+    const username = normalizeText(payload.username);
+    const password = normalizeText(payload.password);
+    const user = USERS.find(u => u.username === username && u.password === password);
+    if (!user) {
+      return send(res, 401, { error: '用户名或密码错误' });
+    }
+    const roleInfo = ROLES[user.role];
+    send(res, 200, {
+      username: user.username,
+      name: user.name,
+      role: user.role,
+      roleName: roleInfo.name,
+      defaultView: roleInfo.defaultView,
+      manager: user.manager || null
+    });
+    return;
+  }
+
+  if (method === 'GET' && url.pathname === '/api/managers') {
+    const managers = [...new Set(store.projects.map(p => p.manager).filter(Boolean))];
+    send(res, 200, managers);
+    return;
+  }
+
   if (method === 'GET' && url.pathname === '/api/dashboard') {
-    send(res, 200, dashboard(store));
+    const options = {
+      status: url.searchParams.get('status'),
+      manager: url.searchParams.get('manager'),
+      dateFrom: url.searchParams.get('dateFrom'),
+      dateTo: url.searchParams.get('dateTo'),
+      keyword: url.searchParams.get('keyword')
+    };
+    send(res, 200, dashboard(store, options));
+    return;
+  }
+
+  if (method === 'GET' && url.pathname === '/api/finance') {
+    const options = {
+      status: url.searchParams.get('status'),
+      manager: url.searchParams.get('manager'),
+      dateFrom: url.searchParams.get('dateFrom'),
+      dateTo: url.searchParams.get('dateTo'),
+      keyword: url.searchParams.get('keyword')
+    };
+    send(res, 200, financeDashboard(store, options));
     return;
   }
 
   if (method === 'GET' && url.pathname === '/api/projects') {
-    const status = url.searchParams.get('status');
-    const keyword = normalizeText(url.searchParams.get('keyword')).toLowerCase();
-    let projects = store.projects.map(project => projectDto(store, project));
-    if (status && status !== 'all') {
-      projects = projects.filter(project => project.status === status);
-    }
-    if (keyword) {
-      projects = projects.filter(project =>
-        [project.name, project.owner, project.address, project.manager, project.code]
-          .some(value => String(value || '').toLowerCase().includes(keyword))
-      );
-    }
+    const options = {
+      status: url.searchParams.get('status'),
+      manager: url.searchParams.get('manager'),
+      dateFrom: url.searchParams.get('dateFrom'),
+      dateTo: url.searchParams.get('dateTo'),
+      keyword: url.searchParams.get('keyword')
+    };
+    const projects = filterProjects(store, options);
     send(res, 200, projects);
     return;
   }

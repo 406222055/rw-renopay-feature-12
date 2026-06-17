@@ -1,0 +1,10 @@
+{
+  "name": "rw-renopay-backend",
+  "version": "1.0.0",
+  "description": "Decoration project progress, acceptance and payment demo backend",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "MIT"
+}

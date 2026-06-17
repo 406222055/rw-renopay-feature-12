@@ -1,0 +1,195 @@
+{
+  "projects": [
+    {
+      "id": "p-1001",
+      "code": "ZX-2026-001",
+      "name": "观澜花园 12-1802 全屋翻新",
+      "owner": "林女士",
+      "phone": "13800010001",
+      "address": "观澜花园 12 栋 1802",
+      "manager": "周工",
+      "designer": "许设计",
+      "contractAmount": 168000,
+      "paidAmount": 42000,
+      "startDate": "2026-06-03",
+      "expectedEndDate": "2026-08-28",
+      "status": "running",
+      "risk": "厨房水电改位较多，隐蔽工程需重点留痕",
+      "createdAt": "2026-06-03T09:00:00.000Z"
+    },
+    {
+      "id": "p-1002",
+      "code": "ZX-2026-002",
+      "name": "悦江府 3-902 局部改造",
+      "owner": "陈先生",
+      "phone": "13900020002",
+      "address": "悦江府 3 栋 902",
+      "manager": "何工",
+      "designer": "梁设计",
+      "contractAmount": 76000,
+      "paidAmount": 53200,
+      "startDate": "2026-05-19",
+      "expectedEndDate": "2026-07-06",
+      "status": "inspection",
+      "risk": "木作柜体等待复尺，可能影响尾款验收",
+      "createdAt": "2026-05-19T10:30:00.000Z"
+    }
+  ],
+  "stages": [
+    {
+      "id": "s-1001-1",
+      "projectId": "p-1001",
+      "title": "拆改与垃圾清运",
+      "sequence": 1,
+      "owner": "拆改班组",
+      "planStart": "2026-06-03",
+      "planEnd": "2026-06-08",
+      "amount": 16800,
+      "status": "accepted",
+      "progress": 100,
+      "note": "墙体拆除完成，现场已清运",
+      "evidence": [
+        "现场照片 8 张",
+        "物业施工许可"
+      ],
+      "updatedAt": "2026-06-08T17:20:00.000Z"
+    },
+    {
+      "id": "s-1001-2",
+      "projectId": "p-1001",
+      "title": "水电隐蔽工程",
+      "sequence": 2,
+      "owner": "水电班组",
+      "planStart": "2026-06-09",
+      "planEnd": "2026-06-21",
+      "amount": 42000,
+      "status": "inspection",
+      "progress": 65,
+      "note": "厨房和主卫布线完成，待压力测试",
+      "evidence": [
+        "水管走向图"
+      ],
+      "updatedAt": "2026-06-16T14:52:19.295Z"
+    },
+    {
+      "id": "s-1001-3",
+      "projectId": "p-1001",
+      "title": "泥木基础施工",
+      "sequence": 3,
+      "owner": "泥木班组",
+      "planStart": "2026-06-22",
+      "planEnd": "2026-07-18",
+      "amount": 53000,
+      "status": "planned",
+      "progress": 0,
+      "note": "等待水电验收后进场",
+      "evidence": [],
+      "updatedAt": "2026-06-03T09:00:00.000Z"
+    },
+    {
+      "id": "s-1002-1",
+      "projectId": "p-1002",
+      "title": "墙面修补与乳胶漆",
+      "sequence": 1,
+      "owner": "油工班组",
+      "planStart": "2026-05-20",
+      "planEnd": "2026-06-05",
+      "amount": 22800,
+      "status": "accepted",
+      "progress": 100,
+      "note": "二遍面漆完成，局部色差已修补",
+      "evidence": [
+        "墙面验收照片"
+      ],
+      "updatedAt": "2026-06-05T16:40:00.000Z"
+    },
+    {
+      "id": "s-1002-2",
+      "projectId": "p-1002",
+      "title": "定制柜安装",
+      "sequence": 2,
+      "owner": "木作供应商",
+      "planStart": "2026-06-08",
+      "planEnd": "2026-06-18",
+      "amount": 30400,
+      "status": "inspection",
+      "progress": 95,
+      "note": "玄关柜门缝需调整后复验",
+      "evidence": [
+        "柜体安装照片",
+        "复尺单"
+      ],
+      "updatedAt": "2026-06-15T18:20:00.000Z"
+    }
+  ],
+  "inspections": [
+    {
+      "id": "i-1001",
+      "projectId": "p-1001",
+      "stageId": "s-1001-1",
+      "result": "passed",
+      "inspector": "王监理",
+      "inspectedAt": "2026-06-08",
+      "issues": "无结构安全问题，垃圾清运完成",
+      "fixDeadline": "",
+      "createdAt": "2026-06-08T17:20:00.000Z"
+    },
+    {
+      "id": "i-1002",
+      "projectId": "p-1002",
+      "stageId": "s-1002-2",
+      "result": "rework",
+      "inspector": "王监理",
+      "inspectedAt": "2026-06-15",
+      "issues": "玄关柜门缝不均，厨房吊柜一处收口不齐",
+      "fixDeadline": "2026-06-18",
+      "createdAt": "2026-06-15T18:20:00.000Z"
+    }
+  ],
+  "payments": [
+    {
+      "id": "pay-1001",
+      "projectId": "p-1001",
+      "stageId": "s-1001-1",
+      "type": "首期款",
+      "amount": 42000,
+      "payer": "林女士",
+      "paidAt": "2026-06-03",
+      "method": "银行转账",
+      "note": "合同签订后支付 25%",
+      "createdAt": "2026-06-03T11:00:00.000Z"
+    },
+    {
+      "id": "pay-1002",
+      "projectId": "p-1002",
+      "stageId": "s-1002-1",
+      "type": "阶段款",
+      "amount": 53200,
+      "payer": "陈先生",
+      "paidAt": "2026-06-06",
+      "method": "微信支付",
+      "note": "墙面阶段验收后支付",
+      "createdAt": "2026-06-06T13:10:00.000Z"
+    }
+  ],
+  "activities": [
+    {
+      "id": "act-mqgrgpun-g1ud6",
+      "projectId": "p-1001",
+      "text": "更新节点：水电隐蔽工程",
+      "createdAt": "2026-06-16T14:52:19.295Z"
+    },
+    {
+      "id": "a-1001",
+      "projectId": "p-1002",
+      "text": "定制柜安装验收退回，需 6 月 18 日前整改",
+      "createdAt": "2026-06-15T18:20:00.000Z"
+    },
+    {
+      "id": "a-1002",
+      "projectId": "p-1001",
+      "text": "水电隐蔽工程进度更新到 65%",
+      "createdAt": "2026-06-15T15:00:00.000Z"
+    }
+  ]
+}

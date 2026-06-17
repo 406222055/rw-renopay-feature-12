@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>rw-renopay 装修工程进度与验收付款平台</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">RW Renovation Payment</p>
+        <h1>装修工程进度与验收付款平台</h1>
+      </div>
+      <div class="top-actions">
+        <span class="permission">权限已放开</span>
+        <button id="refreshBtn" class="icon-btn" title="刷新数据">刷新</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="stats-grid" id="statsGrid"></section>
+
+      <section class="workspace">
+        <aside class="project-pane">
+          <div class="pane-head">
+            <div>
+              <h2>工程项目</h2>
+              <p>按项目查看施工节点、验收和付款。</p>
+            </div>
+            <button id="newProjectToggle" class="primary-btn">新建项目</button>
+          </div>
+
+          <div class="filters">
+            <input id="keywordInput" type="search" placeholder="搜索项目、业主、地址" />
+            <select id="statusFilter">
+              <option value="all">全部状态</option>
+              <option value="planned">待开工</option>
+              <option value="running">施工中</option>
+              <option value="inspection">待验收</option>
+              <option value="accepted">已验收</option>
+              <option value="paid">已结清</option>
+            </select>
+          </div>
+
+          <form id="projectForm" class="drawer hidden">
+            <div class="form-grid">
+              <label>项目名称<input name="name" required placeholder="如：星河湾 8-1201 全屋翻新" /></label>
+              <label>业主<input name="owner" required placeholder="业主姓名" /></label>
+              <label>电话<input name="phone" required placeholder="联系电话" /></label>
+              <label>项目地址<input name="address" required placeholder="施工地址" /></label>
+              <label>项目经理<input name="manager" required placeholder="负责人" /></label>
+              <label>设计师<input name="designer" placeholder="设计师" /></label>
+              <label>合同金额<input name="contractAmount" type="number" min="1" required placeholder="元" /></label>
+              <label>开工日期<input name="startDate" type="date" required /></label>
+              <label>预计完工<input name="expectedEndDate" type="date" required /></label>
+              <label class="span-2">风险备注<textarea name="risk" rows="2" placeholder="如：隐蔽工程、延期风险、材料等待"></textarea></label>
+            </div>
+            <div class="form-actions">
+              <button type="button" class="ghost-btn" data-close-project>取消</button>
+              <button type="submit" class="primary-btn">保存项目</button>
+            </div>
+          </form>
+
+          <div id="projectList" class="project-list"></div>
+        </aside>
+
+        <section class="detail-pane">
+          <div id="emptyState" class="empty hidden">
+            <h2>选择一个工程项目</h2>
+            <p>左侧项目选中后，可维护施工节点、验收记录和阶段付款。</p>
+          </div>
+
+          <div id="detailView" class="detail-view hidden">
+            <div class="detail-head">
+              <div>
+                <p id="detailCode" class="eyebrow"></p>
+                <h2 id="detailTitle"></h2>
+                <p id="detailMeta"></p>
+              </div>
+              <span id="detailStatus" class="status-pill"></span>
+            </div>
+
+            <div class="detail-metrics" id="detailMetrics"></div>
+
+            <nav class="tabs" aria-label="项目详情">
+              <button class="tab active" data-tab="stages">施工节点</button>
+              <button class="tab" data-tab="inspection">验收登记</button>
+              <button class="tab" data-tab="payment">付款登记</button>
+              <button class="tab" data-tab="records">记录</button>
+            </nav>
+
+            <section class="tab-panel" data-panel="stages">
+              <div class="panel-head">
+                <h3>节点进度</h3>
+                <button id="stageToggle" class="secondary-btn">新增节点</button>
+              </div>
+              <form id="stageForm" class="inline-form hidden">
+                <label>节点名称<input name="title" required placeholder="如：水电隐蔽工程" /></label>
+                <label>责任方<input name="owner" required placeholder="班组或供应商" /></label>
+                <label>计划开始<input name="planStart" type="date" required /></label>
+                <label>计划结束<input name="planEnd" type="date" required /></label>
+                <label>节点金额<input name="amount" type="number" min="1" required placeholder="元" /></label>
+                <label class="wide">备注<input name="note" placeholder="当前要求或注意事项" /></label>
+                <button type="submit" class="primary-btn">保存节点</button>
+              </form>
+              <div id="stageList" class="stage-list"></div>
+            </section>
+
+            <section class="tab-panel hidden" data-panel="inspection">
+              <div class="panel-head">
+                <h3>验收登记</h3>
+                <p>通过后节点进入可付款；退回后回到施工中。</p>
+              </div>
+              <form id="inspectionForm" class="inline-form">
+                <label>验收节点<select name="stageId" required></select></label>
+                <label>结果<select name="result" required><option value="passed">通过</option><option value="rework">退回整改</option></select></label>
+                <label>验收人<input name="inspector" required placeholder="监理或业主代表" /></label>
+                <label>验收日期<input name="inspectedAt" type="date" required /></label>
+                <label>整改截止<input name="fixDeadline" type="date" /></label>
+                <label class="wide">问题说明<input name="issues" placeholder="通过说明或整改问题" /></label>
+                <button type="submit" class="primary-btn">提交验收</button>
+              </form>
+            </section>
+
+            <section class="tab-panel hidden" data-panel="payment">
+              <div class="panel-head">
+                <h3>付款登记</h3>
+                <p>只有验收通过的节点可以登记付款，付款不能超过节点金额。</p>
+              </div>
+              <form id="paymentForm" class="inline-form">
+                <label>付款节点<select name="stageId" required></select></label>
+                <label>款项类型<input name="type" required placeholder="首期款 / 阶段款 / 尾款" /></label>
+                <label>付款金额<input name="amount" type="number" min="1" required placeholder="元" /></label>
+                <label>付款人<input name="payer" required placeholder="业主或代付人" /></label>
+                <label>付款日期<input name="paidAt" type="date" required /></label>
+                <label>方式<input name="method" required placeholder="银行转账 / 微信" /></label>
+                <label class="wide">备注<input name="note" placeholder="付款凭证、说明" /></label>
+                <button type="submit" class="primary-btn">登记付款</button>
+              </form>
+            </section>
+
+            <section class="tab-panel hidden" data-panel="records">
+              <div class="record-columns">
+                <div>
+                  <h3>验收记录</h3>
+                  <div id="inspectionRecords" class="record-list"></div>
+                </div>
+                <div>
+                  <h3>付款记录</h3>
+                  <div id="paymentRecords" class="record-list"></div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+      </section>
+
+      <section class="activity-band">
+        <div class="panel-head">
+          <h2>最近动态</h2>
+        </div>
+        <div id="activityList" class="activity-list"></div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

@@ -740,6 +740,17 @@ function filterProjects(store, options = {}) {
   return projects;
 }
 
+function buildStagePaidMap(store, projectIds) {
+  const map = new Map();
+  store.payments
+    .filter(p => projectIds.includes(p.projectId))
+    .forEach(pay => {
+      const prev = map.get(pay.stageId) || 0;
+      map.set(pay.stageId, prev + money(pay.amount));
+    });
+  return map;
+}
+
 function dashboard(store, options = {}) {
   const projects = filterProjects(store, options);
   const projectIds = projects.map(p => p.id);
@@ -748,9 +759,12 @@ function dashboard(store, options = {}) {
   const totalContract = projects.reduce((sum, item) => sum + money(item.contractAmount), 0);
   const totalPaid = projects.reduce((sum, item) => sum + money(item.paidAmount), 0);
   const today = new Date('2026-06-17T00:00:00.000Z');
+  const stagePaidMap = buildStagePaidMap(store, projectIds);
   const overdueStages = relatedStages.filter(stage => {
     const overdue = stage.planEnd && new Date(stage.planEnd) < today;
-    return overdue && !['accepted', 'paid'].includes(stage.status);
+    if (!(overdue && stage.status === 'accepted')) return false;
+    const unpaid = money(stage.amount) - (stagePaidMap.get(stage.id) || 0);
+    return unpaid > 0;
   });
   return {
     totalProjects: projects.length,
@@ -783,11 +797,14 @@ function financeDashboard(store, options = {}) {
     .reduce((sum, s) => sum + money(s.amount), 0);
 
   const today = new Date('2026-06-17T00:00:00.000Z');
-  const overdueStages = relatedStages.filter(stage => {
-    const overdue = stage.planEnd && new Date(stage.planEnd) < today;
-    return overdue && !['accepted', 'paid'].includes(stage.status);
-  });
-  const overdueAmount = overdueStages.reduce((sum, s) => sum + money(s.amount), 0);
+  const stagePaidMap = buildStagePaidMap(store, projectIds);
+  const calcStageOverdue = (stage) => {
+    if (stage.status !== 'accepted') return 0;
+    if (!stage.planEnd || new Date(stage.planEnd) >= today) return 0;
+    const unpaid = money(stage.amount) - (stagePaidMap.get(stage.id) || 0);
+    return Math.max(0, unpaid);
+  };
+  const overdueAmount = relatedStages.reduce((sum, s) => sum + calcStageOverdue(s), 0);
 
   const toReceive = Math.max(0, totalAccepted - totalPaid);
   const overdue = overdueAmount;
@@ -797,10 +814,7 @@ function financeDashboard(store, options = {}) {
     const pAccepted = pStages
       .filter(s => ['accepted', 'paid'].includes(s.status))
       .reduce((sum, s) => sum + money(s.amount), 0);
-    const pOverdue = pStages.filter(s => {
-      const od = s.planEnd && new Date(s.planEnd) < today;
-      return od && !['accepted', 'paid'].includes(s.status);
-    }).reduce((sum, s) => sum + money(s.amount), 0);
+    const pOverdue = pStages.reduce((sum, s) => sum + calcStageOverdue(s), 0);
     return {
       id: p.id,
       code: p.code,
